@@ -1,0 +1,8 @@
+*.class
+*.log
+*.ctxt
+target/
+logs/
+.vscode/
+*.session.sql
+.datasource
