@@ -1,80 +1,60 @@
 package vendas.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.List;
 
-import vendas.model.ClienteModel;
-import vendas.model.VendaModel;
-import vendas.model.VendaProdutoModel;
+import org.hibernate.Session;
 
-public class VendaDAO {
-    
-    public boolean salvar(VendaModel venda, Connection conn) {
-        String sql = "INSERT INTO venda (id, data_venda, valor_total, cliente_id) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, venda.getId());
-            stmt.setDate(2, new java.sql.Date(venda.getData_venda().getTime()));
-            stmt.setDouble(3, venda.getValor_total());
-            stmt.setInt(4, venda.getCliente().getId());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+import vendas.model.Venda;
+
+public class VendaDAO extends GenericDAO<Venda> {
+
+    public VendaDAO() {
+        super(Venda.class);
+    }
+
+    public long contarVendasPorCpfNoMes(String cpf, Date dataVenda) {
+        Calendar inicio = Calendar.getInstance();
+        inicio.setTime(dataVenda);
+        inicio.set(Calendar.DAY_OF_MONTH, 1);
+        inicio.set(Calendar.HOUR_OF_DAY, 0);
+        inicio.set(Calendar.MINUTE, 0);
+        inicio.set(Calendar.SECOND, 0);
+
+        Calendar fim = (Calendar) inicio.clone();
+        fim.add(Calendar.MONTH, 1);
+
+        try (Session session = Conexao.getSessionFactory().openSession()) {
+            Long total = session.createQuery(
+                    "select count(v) from Venda v where v.cliente.cpf = :cpf and v.dataVenda >= :inicio and v.dataVenda < :fim",
+                    Long.class)
+                    .setParameter("cpf", cpf)
+                    .setParameter("inicio", inicio.getTime())
+                    .setParameter("fim", fim.getTime())
+                    .uniqueResult();
+            return total == null ? 0 : total;
+        } catch (Exception e) {
+            return 0;
         }
     }
 
-    public boolean alterar(VendaModel venda, Connection conn) {
-        String sql = "UPDATE venda SET data_venda = ?, valor_total = ?, cliente_id = ? WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setDate(1, new java.sql.Date(venda.getData_venda().getTime()));
-            stmt.setDouble(2, venda.getValor_total());
-            stmt.setInt(3, venda.getCliente().getId());
-            stmt.setInt(4, venda.getId());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
+    public List<Venda> buscarParaRelatorio(Date dataInicio, Date dataFim, String clienteNome) {
+        try (Session session = Conexao.getSessionFactory().openSession()) {
+            StringBuilder hql = new StringBuilder("select distinct v from Venda v left join fetch v.itens where 1=1");
+            if (dataInicio != null) hql.append(" and v.dataVenda >= :dataInicio");
+            if (dataFim != null) hql.append(" and v.dataVenda <= :dataFim");
+            if (clienteNome != null && !clienteNome.trim().isEmpty()) hql.append(" and v.cliente.nome like :clienteNome");
 
-    public boolean excluir(int id, Connection conn) {
-        String sql = "DELETE FROM venda WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
+            var query = session.createQuery(hql.toString(), Venda.class);
+            if (dataInicio != null) query.setParameter("dataInicio", dataInicio);
+            if (dataFim != null) query.setParameter("dataFim", dataFim);
+            if (clienteNome != null && !clienteNome.trim().isEmpty()) query.setParameter("clienteNome", "%" + clienteNome + "%");
 
-    public VendaModel pesquisar(int id, Connection conn) {
-        String sql = "SELECT v.*, c.nome as nome_cliente FROM venda v JOIN cliente c ON v.cliente_id = c.id WHERE v.id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                ClienteModel cliente = new ClienteModel(
-                    rs.getInt("cliente_id"), 
-                    rs.getString("nome_cliente"), 
-                    "", "", "", ""
-                );
-                List<VendaProdutoModel> itens = new ArrayList<>(); // Lazy loading
-                return new VendaModel(
-                    rs.getInt("id"),
-                    rs.getDate("data_venda"),
-                    rs.getDouble("valor_total"),
-                    itens,
-                    cliente
-                );
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
+            return query.list();
+        } catch (Exception e) {
+            return new ArrayList<>();
         }
-        return null;
     }
 }

@@ -1,64 +1,37 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
 
 import vendas.dao.VendaProdutoDAO;
-import vendas.model.VendaProdutoModel;
+import vendas.model.VendaProduto;
 
 public class VendaProdutoController {
 
-    VendaProdutoDAO vendaProdutoDAO = new VendaProdutoDAO();
+    private final VendaProdutoDAO dao = new VendaProdutoDAO();
 
-    public boolean salvar(VendaProdutoModel vendaProduto, Connection conn) {
+    public boolean salvar(VendaProduto vendaProduto) {
         if (vendaProduto.getVenda() == null || vendaProduto.getProduto() == null) {
-            System.out.println("Venda e Produto são obrigatórios!");
-            return false;
-        }
-        if (vendaProduto.getVenda().getId() <= 0 || vendaProduto.getProduto().getId() <= 0) {
-            System.out.println("IDs de venda e produto inválidos!");
             return false;
         }
         if (vendaProduto.getQuantidade() <= 0) {
-            System.out.println("Quantidade deve ser maior que zero!");
             return false;
         }
-        if (vendaProduto.getPreco_unit() <= 0) {
-            System.out.println("Preço unitário deve ser maior que zero!");
-            return false;
-        }
-
-        return vendaProdutoDAO.salvar(vendaProduto, conn);
+        return dao.salvar(vendaProduto);
     }
 
-    public boolean alterar(VendaProdutoModel vendaProduto, Connection conn) {
-        if (vendaProduto.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return vendaProdutoDAO.alterar(vendaProduto, conn);
+    public boolean alterar(VendaProduto vendaProduto) {
+        return dao.alterar(vendaProduto);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return vendaProdutoDAO.excluir(id, conn);
+    public boolean excluir(VendaProduto vendaProduto) {
+        return dao.excluir(vendaProduto);
     }
 
-    public VendaProdutoModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public VendaProduto buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        VendaProdutoModel vendaProduto = vendaProdutoDAO.pesquisar(id, conn);
-        if (vendaProduto == null) {
-            System.out.println("VendaProduto não encontrado!");
-        }
-
-        return vendaProduto;
+    public List<VendaProduto> listarTodos() {
+        return dao.listarTodos();
     }
 }

@@ -1,56 +1,48 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
+
+import org.apache.log4j.Logger;
 
 import vendas.dao.FornecedorDAO;
-import vendas.model.FornecedorModel;
+import vendas.model.Fornecedor;
 
 public class FornecedorController {
 
-    FornecedorDAO fornecedorDAO = new FornecedorDAO();
+    private static final Logger logger = Logger.getLogger(FornecedorController.class);
+    private final FornecedorDAO dao = new FornecedorDAO();
 
-    public boolean salvar(FornecedorModel fornecedor, Connection conn) {
-        if (fornecedor.getNome_fantasia() == null || fornecedor.getNome_fantasia().isEmpty()) {
-            System.out.println("Nome fantasia é obrigatório!");
+    public boolean salvar(Fornecedor fornecedor) {
+        if (fornecedor.getNomeFantasia() == null || fornecedor.getNomeFantasia().trim().isEmpty()) {
             return false;
         }
-        if (fornecedor.getCnpj() == null || fornecedor.getCnpj().isEmpty()) {
-            System.out.println("CNPJ é obrigatório!");
+        if (fornecedor.getCnpj() == null || fornecedor.getCnpj().trim().isEmpty()) {
             return false;
         }
-
-        return fornecedorDAO.salvar(fornecedor, conn);
+        if (dao.buscarPorCnpj(fornecedor.getCnpj()) != null) {
+            logger.warn("CNPJ já cadastrado: " + fornecedor.getCnpj());
+            return false;
+        }
+        return dao.salvar(fornecedor);
     }
 
-    public boolean alterar(FornecedorModel fornecedor, Connection conn) {
-        if (fornecedor.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return fornecedorDAO.alterar(fornecedor, conn);
+    public boolean alterar(Fornecedor fornecedor) {
+        return dao.alterar(fornecedor);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return fornecedorDAO.excluir(id, conn);
+    public boolean excluir(Fornecedor fornecedor) {
+        return dao.excluir(fornecedor);
     }
 
-    public FornecedorModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public Fornecedor buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        FornecedorModel fornecedor = fornecedorDAO.pesquisar(id, conn);
-        if (fornecedor == null) {
-            System.out.println("Fornecedor não encontrado!");
-        }
+    public Fornecedor buscarPorCnpj(String cnpj) {
+        return dao.buscarPorCnpj(cnpj);
+    }
 
-        return fornecedor;
+    public List<Fornecedor> listarTodos() {
+        return dao.listarTodos();
     }
 }

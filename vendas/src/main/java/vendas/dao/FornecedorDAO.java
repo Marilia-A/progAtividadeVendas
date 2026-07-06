@@ -1,69 +1,25 @@
 package vendas.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import org.hibernate.Session;
+import vendas.model.Fornecedor;
 
-import vendas.model.FornecedorModel;
+import java.util.List;
 
-public class FornecedorDAO {
-    
-    public boolean salvar(FornecedorModel fornecedor, Connection conn) {
-        String sql = "INSERT INTO fornecedor (id, nome_fantasia, razao_social, cnpj) VALUES (?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, fornecedor.getId());
-            stmt.setString(2, fornecedor.getNome_fantasia());
-            stmt.setString(3, fornecedor.getRazao_social());
-            stmt.setString(4, fornecedor.getCnpj());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+public class FornecedorDAO extends GenericDAO<Fornecedor> {
+
+    public FornecedorDAO() {
+        super(Fornecedor.class);
     }
 
-    public boolean alterar(FornecedorModel fornecedor, Connection conn) {
-        String sql = "UPDATE fornecedor SET nome_fantasia = ?, razao_social = ?, cnpj = ? WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, fornecedor.getNome_fantasia());
-            stmt.setString(2, fornecedor.getRazao_social());
-            stmt.setString(3, fornecedor.getCnpj());
-            stmt.setInt(4, fornecedor.getId());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+    public Fornecedor buscarPorCnpj(String cnpj) {
+        try (Session session = Conexao.getSessionFactory().openSession()) {
+            List<Fornecedor> lista = session.createQuery(
+                    "from Fornecedor where cnpj = :cnpj", Fornecedor.class)
+                    .setParameter("cnpj", cnpj)
+                    .list();
+            return lista.isEmpty() ? null : lista.get(0);
+        } catch (Exception e) {
+            return null;
         }
-    }
-
-    public boolean excluir(int id, Connection conn) {
-        String sql = "DELETE FROM fornecedor WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public FornecedorModel pesquisar(int id, Connection conn) {
-        String sql = "SELECT * FROM fornecedor WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return new FornecedorModel(
-                    rs.getInt("id"),
-                    rs.getString("nome_fantasia"),
-                    rs.getString("razao_social"),
-                    rs.getString("cnpj")
-                );
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
     }
 }

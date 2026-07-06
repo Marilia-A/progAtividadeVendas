@@ -1,55 +1,38 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
+
+import org.apache.log4j.Logger;
 
 import vendas.dao.CategoriaDAO;
-import vendas.model.CategoriaModel;
+import vendas.model.Categoria;
 
 public class CategoriaController {
 
-    CategoriaDAO categoriaDAO = new CategoriaDAO();
+    private static final Logger logger = Logger.getLogger(CategoriaController.class);
+    private final CategoriaDAO dao = new CategoriaDAO();
 
-    public boolean salvar(CategoriaModel categoria, Connection conn) {
-
-
-        
-        if (categoria.getNome() == null || categoria.getNome().isEmpty()) {
-            System.out.println("Nome da categoria é obrigatório!");
+    public boolean salvar(Categoria categoria) {
+        if (categoria.getNome() == null || categoria.getNome().trim().isEmpty()) {
+            logger.warn("Tentativa de salvar categoria sem nome");
             return false;
         }
-
-        return categoriaDAO.salvar(categoria, conn);
+        return dao.salvar(categoria);
     }
 
-    public boolean alterar(CategoriaModel categoria, Connection conn) {
-        if (categoria.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return categoriaDAO.alterar(categoria, conn);
+    public boolean alterar(Categoria categoria) {
+        return dao.alterar(categoria);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return categoriaDAO.excluir(id, conn);
+    public boolean excluir(Categoria categoria) {
+        return dao.excluir(categoria);
     }
 
-    public CategoriaModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public Categoria buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        CategoriaModel categoria = categoriaDAO.pesquisar(id, conn);
-        if (categoria == null) {
-            System.out.println("Categoria não encontrada!");
-        }
-
-        return categoria;
+    public List<Categoria> listarTodos() {
+        return dao.listarTodos();
     }
 }

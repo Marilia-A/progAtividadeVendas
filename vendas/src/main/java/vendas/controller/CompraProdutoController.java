@@ -1,56 +1,37 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
 
 import vendas.dao.CompraProdutoDAO;
-import vendas.model.CompraProdutoModel;
+import vendas.model.CompraProduto;
 
 public class CompraProdutoController {
 
-    CompraProdutoDAO compraProdutoDAO = new CompraProdutoDAO();
+    private final CompraProdutoDAO dao = new CompraProdutoDAO();
 
-    public boolean salvar(CompraProdutoModel compraProduto, Connection conn) {
+    public boolean salvar(CompraProduto compraProduto) {
         if (compraProduto.getCompra() == null || compraProduto.getProduto() == null) {
-            System.out.println("Compra e Produto são obrigatórios!");
             return false;
         }
-        if (compraProduto.getCompra().getId() <= 0 || compraProduto.getProduto().getId() <= 0) {
-            System.out.println("IDs de compra e produto inválidos!");
+        if (compraProduto.getQuantidade() <= 0) {
             return false;
         }
-
-        return compraProdutoDAO.salvar(compraProduto, conn);
+        return dao.salvar(compraProduto);
     }
 
-    public boolean alterar(CompraProdutoModel compraProduto, Connection conn) {
-        if (compraProduto.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return compraProdutoDAO.alterar(compraProduto, conn);
+    public boolean alterar(CompraProduto compraProduto) {
+        return dao.alterar(compraProduto);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return compraProdutoDAO.excluir(id, conn);
+    public boolean excluir(CompraProduto compraProduto) {
+        return dao.excluir(compraProduto);
     }
 
-    public CompraProdutoModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public CompraProduto buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        CompraProdutoModel compraProduto = compraProdutoDAO.pesquisar(id, conn);
-        if (compraProduto == null) {
-            System.out.println("CompraProduto não encontrado!");
-        }
-
-        return compraProduto;
+    public List<CompraProduto> listarTodos() {
+        return dao.listarTodos();
     }
 }

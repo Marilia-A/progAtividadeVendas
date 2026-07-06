@@ -1,0 +1,122 @@
+package vendas.view;
+
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextField;
+
+import net.sf.jasperreports.engine.JasperCompileManager;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
+import net.sf.jasperreports.view.JasperViewer;
+
+import vendas.controller.VendaController;
+import vendas.dto.VendaRelatorioDTO;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class TelaRelatorioVendas extends JFrame {
+
+    private final JTextField txtDataInicio;
+    private final JTextField txtDataFim;
+    private final JTextField txtClienteNome;
+    private final JButton btnGerar;
+    private final VendaController controller;
+
+    public TelaRelatorioVendas() {
+        setTitle("Relatorio de Vendas");
+        setSize(420, 260);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
+
+        controller = new VendaController();
+
+        JPanel painelCampos = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 10, 8, 10);
+        gbc.anchor = GridBagConstraints.WEST;
+
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        painelCampos.add(new JLabel("Data Inicio (dd/MM/yyyy):"), gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        txtDataInicio = new JTextField();
+        txtDataInicio.setColumns(15);
+        painelCampos.add(txtDataInicio, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 1;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        painelCampos.add(new JLabel("Data Fim (dd/MM/yyyy):"), gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        txtDataFim = new JTextField();
+        txtDataFim.setColumns(15);
+        painelCampos.add(txtDataFim, gbc);
+
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
+        painelCampos.add(new JLabel("Cliente (nome):"), gbc);
+        gbc.gridx = 1;
+        gbc.weightx = 1.0;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        txtClienteNome = new JTextField();
+        txtClienteNome.setColumns(15);
+        painelCampos.add(txtClienteNome, gbc);
+
+        JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
+        btnGerar = new JButton("Gerar Relatorio");
+        painelBotoes.add(btnGerar);
+
+        add(painelCampos, BorderLayout.CENTER);
+        add(painelBotoes, BorderLayout.SOUTH);
+
+        btnGerar.addActionListener(e -> acaoGerar());
+    }
+
+    private void acaoGerar() {
+        try {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy");
+            Date dataInicio = txtDataInicio.getText().trim().isEmpty() ? null : sdf.parse(txtDataInicio.getText().trim());
+            Date dataFim = txtDataFim.getText().trim().isEmpty() ? null : sdf.parse(txtDataFim.getText().trim());
+            String clienteNome = txtClienteNome.getText().trim();
+
+            List<VendaRelatorioDTO> dados = controller.gerarDadosRelatorio(dataInicio, dataFim, clienteNome);
+
+            String caminhoJrxml = "src/main/resources/reports/RelatorioVendas.jrxml";
+            var jasperReport = JasperCompileManager.compileReport(caminhoJrxml);
+
+            Map<String, Object> parametros = new HashMap<>();
+            parametros.put("dataInicio", dataInicio);
+            parametros.put("dataFim", dataFim);
+            parametros.put("clienteNome", clienteNome);
+
+            JasperPrint jasperPrint = JasperFillManager.fillReport(
+                    jasperReport, parametros, new JRBeanCollectionDataSource(dados));
+
+            JasperViewer.viewReport(jasperPrint, false);
+        } catch (Exception e) {
+            JOptionPane.showMessageDialog(this, "Erro ao gerar relatorio: " + e.getMessage());
+        }
+    }
+
+}

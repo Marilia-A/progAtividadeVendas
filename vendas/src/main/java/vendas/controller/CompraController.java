@@ -1,56 +1,93 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+import org.apache.log4j.Logger;
 
 import vendas.dao.CompraDAO;
-import vendas.model.CompraModel;
+import vendas.dto.CompraRelatorioDTO;
+import vendas.model.Compra;
+import vendas.model.CompraProduto;
+import vendas.model.FormaPagamento;
+import vendas.model.TipoConta;
 
 public class CompraController {
 
-    CompraDAO compraDAO = new CompraDAO();
+    private static final Logger logger = Logger.getLogger(CompraController.class);
+    private final CompraDAO dao = new CompraDAO();
+    private final ProdutoController produtoController = new ProdutoController();
+    private final FinanceiroController financeiroController = new FinanceiroController();
 
-    public boolean salvar(CompraModel compra, Connection conn) {
-        if (compra.getData_compra() == null) {
-            System.out.println("Data da compra é obrigatória!");
+    public boolean salvar(Compra compra, FormaPagamento formaPagamento, TipoConta tipoConta) {
+        if (compra.getFornecedor() == null) {
+            logger.warn("Tentativa de salvar compra sem fornecedor");
             return false;
         }
-        if (compra.getValor_total() <= 0) {
-            System.out.println("Valor total deve ser maior que zero!");
+        if (compra.getItens() == null || compra.getItens().isEmpty()) {
+            logger.warn("Tentativa de salvar compra sem itens");
+            return false;
+        }
+        if (formaPagamento == null || tipoConta == null) {
+            logger.warn("Compra sem forma de pagamento ou tipo de conta");
             return false;
         }
 
-        return compraDAO.salvar(compra, conn);
+        double total = 0;
+        for (CompraProduto item : compra.getItens()) {
+            item.setCompra(compra);
+            total += item.getQuantidade() * item.getValorUnitario();
+        }
+        compra.setValorTotal(total);
+
+        boolean salvo = dao.salvar(compra);
+        if (!salvo) return false;
+
+        for (CompraProduto item : compra.getItens()) {
+            produtoController.atualizarAposCompra(item.getProduto(), item.getQuantidade(), item.getValorUnitario());
+        }
+
+        financeiroController.gerarDeCompra(compra, formaPagamento, tipoConta);
+
+        return true;
     }
 
-    public boolean alterar(CompraModel compra, Connection conn) {
-        if (compra.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return compraDAO.alterar(compra, conn);
+    public boolean alterar(Compra compra) {
+        return dao.alterar(compra);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return compraDAO.excluir(id, conn);
+    public boolean excluir(Compra compra) {
+        return dao.excluir(compra);
     }
 
-    public CompraModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public Compra buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        CompraModel compra = compraDAO.pesquisar(id, conn);
-        if (compra == null) {
-            System.out.println("Compra não encontrada!");
-        }
+    public List<Compra> listarTodos() {
+        return dao.listarTodos();
+    }
 
-        return compra;
+    public List<CompraRelatorioDTO> gerarDadosRelatorio(Date dataInicio, Date dataFim, String fornecedorNome) {
+        List<Compra> compras = dao.buscarParaRelatorio(dataInicio, dataFim, fornecedorNome);
+        List<CompraRelatorioDTO> dtos = new ArrayList<>();
+
+        for (Compra compra : compras) {
+            for (CompraProduto item : compra.getItens()) {
+                CompraRelatorioDTO dto = new CompraRelatorioDTO();
+                dto.setCompraId(compra.getId());
+                dto.setDataCompra(compra.getDataCompra());
+                dto.setFornecedorNomeFantasia(compra.getFornecedor().getNomeFantasia());
+                dto.setFornecedorCnpj(compra.getFornecedor().getCnpj());
+                dto.setProdutoNome(item.getProduto().getNome());
+                dto.setQuantidade(item.getQuantidade());
+                dto.setValorUnitario(item.getValorUnitario());
+                dto.setSubtotal(item.getQuantidade() * item.getValorUnitario());
+                dto.setValorTotalCompra(compra.getValorTotal());
+                dtos.add(dto);
+            }
+        }
+        return dtos;
     }
 }

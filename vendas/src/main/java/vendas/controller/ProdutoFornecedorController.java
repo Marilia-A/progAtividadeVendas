@@ -1,56 +1,34 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
 
 import vendas.dao.ProdutoFornecedorDAO;
-import vendas.model.ProdutoFornecedorModel;
+import vendas.model.ProdutoFornecedor;
 
 public class ProdutoFornecedorController {
 
-    ProdutoFornecedorDAO produtoFornecedorDAO = new ProdutoFornecedorDAO();
+    private final ProdutoFornecedorDAO dao = new ProdutoFornecedorDAO();
 
-    public boolean salvar(ProdutoFornecedorModel pf, Connection conn) {
-        if (pf.getFornecedor() == null || pf.getProduto() == null) {
-            System.out.println("Fornecedor e Produto são obrigatórios!");
+    public boolean salvar(ProdutoFornecedor produtoFornecedor) {
+        if (produtoFornecedor.getFornecedor() == null || produtoFornecedor.getProduto() == null) {
             return false;
         }
-        if (pf.getFornecedor().getId() <= 0 || pf.getProduto().getId() <= 0) {
-            System.out.println("IDs de fornecedor e produto inválidos!");
-            return false;
-        }
-
-        return produtoFornecedorDAO.salvar(pf, conn);
+        return dao.salvar(produtoFornecedor);
     }
 
-    public boolean alterar(ProdutoFornecedorModel pf, Connection conn) {
-        if (pf.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return produtoFornecedorDAO.alterar(pf, conn);
+    public boolean alterar(ProdutoFornecedor produtoFornecedor) {
+        return dao.alterar(produtoFornecedor);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return produtoFornecedorDAO.excluir(id, conn);
+    public boolean excluir(ProdutoFornecedor produtoFornecedor) {
+        return dao.excluir(produtoFornecedor);
     }
 
-    public ProdutoFornecedorModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public ProdutoFornecedor buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        ProdutoFornecedorModel pf = produtoFornecedorDAO.pesquisar(id, conn);
-        if (pf == null) {
-            System.out.println("ProdutoFornecedor não encontrado!");
-        }
-
-        return pf;
+    public List<ProdutoFornecedor> listarTodos() {
+        return dao.listarTodos();
     }
 }

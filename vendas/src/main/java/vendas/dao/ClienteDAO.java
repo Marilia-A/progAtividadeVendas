@@ -1,72 +1,31 @@
 package vendas.dao;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.util.List;
 
-import vendas.model.ClienteModel;
+import org.apache.log4j.Logger;
+import org.hibernate.Session;
 
-public class ClienteDAO {
-    
-    public boolean salvar(ClienteModel cliente, Connection conn) {
-        String sql = "INSERT INTO cliente (id, nome, cpf, rg, endereco, telefone) VALUES (?, ?, ?, ?, ?, ?)";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, cliente.getId());
-            stmt.setString(2, cliente.getNome());
-            stmt.setString(3, cliente.getCpf());
-            stmt.setString(4, cliente.getRg());
-            stmt.setString(5, cliente.getEndereco());
-            stmt.setString(6, cliente.getTelefone());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
+import vendas.model.Cliente;
+
+public class ClienteDAO extends GenericDAO<Cliente> {
+
+    private static final Logger logger = Logger.getLogger(ClienteDAO.class);
+
+    public ClienteDAO() {
+        super(Cliente.class);
     }
 
-    public boolean alterar(ClienteModel cliente, Connection conn) {
-        String sql = "UPDATE cliente SET nome = ?, cpf = ?, rg = ?, endereco = ?, telefone = ? WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, cliente.getNome());
-            stmt.setString(2, cliente.getCpf());
-            stmt.setString(3, cliente.getRg());
-            stmt.setString(4, cliente.getEndereco());
-            stmt.setString(5, cliente.getTelefone());
-            stmt.setInt(6, cliente.getId());
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+    public Cliente buscarPorCpf(String cpf) {
+        try (Session session = Conexao.getSessionFactory().openSession()) {
+            List<Cliente> lista = session.createQuery(
+                    "from Cliente where cpf = :cpf", Cliente.class)
+                    .setParameter("cpf", cpf)
+                    .list();
+            logger.info("Busca por CPF " + cpf + ": " + (lista.isEmpty() ? "não encontrado" : "encontrado"));
+            return lista.isEmpty() ? null : lista.get(0);
+        } catch (Exception e) {
+            logger.error("Erro ao buscar cliente por CPF", e);
+            return null;
         }
-    }
-
-    public boolean excluir(int id, Connection conn) {
-        String sql = "DELETE FROM cliente WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            return stmt.executeUpdate() > 0;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    public ClienteModel pesquisar(int id, Connection conn) {
-        String sql = "SELECT * FROM cliente WHERE id = ?";
-        try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setInt(1, id);
-            ResultSet rs = stmt.executeQuery();
-            if (rs.next()) {
-                return new ClienteModel(
-                    rs.getInt("id"), rs.getString("nome"),
-                    rs.getString("cpf"), rs.getString("rg"),
-                    rs.getString("endereco"), rs.getString("telefone")
-                );
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-        }
-        return null;
     }
 }

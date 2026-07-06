@@ -1,56 +1,105 @@
 package vendas.controller;
 
-import java.sql.Connection;
-
 import vendas.dao.VendaDAO;
-import vendas.model.VendaModel;
+import vendas.dto.VendaRelatorioDTO;
+import vendas.model.FormaPagamento;
+import vendas.model.TipoConta;
+import vendas.model.Venda;
+import vendas.model.VendaProduto;
+import org.apache.log4j.Logger;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 
 public class VendaController {
 
-    VendaDAO vendaDAO = new VendaDAO();
+    private static final Logger logger = Logger.getLogger(VendaController.class);
+    private final VendaDAO dao = new VendaDAO();
+    private final ProdutoController produtoController = new ProdutoController();
+    private final FinanceiroController financeiroController = new FinanceiroController();
 
-    public boolean salvar(VendaModel venda, Connection conn) {
-        if (venda.getData_venda() == null) {
-            System.out.println("Data da venda é obrigatória!");
+    public boolean salvar(Venda venda, FormaPagamento formaPagamento, TipoConta tipoConta) {
+        if (venda.getCliente() == null) {
+            logger.warn("Tentativa de salvar venda sem cliente");
             return false;
         }
-        if (venda.getValor_total() <= 0) {
-            System.out.println("Valor total deve ser maior que zero!");
+        if (venda.getItens() == null || venda.getItens().isEmpty()) {
+            logger.warn("Tentativa de salvar venda sem itens");
+            return false;
+        }
+        if (formaPagamento == null || tipoConta == null) {
+            logger.warn("Venda sem forma de pagamento ou tipo de conta");
             return false;
         }
 
-        return vendaDAO.salvar(venda, conn);
+        long vendasNoMes = dao.contarVendasPorCpfNoMes(venda.getCliente().getCpf(), venda.getDataVenda());
+        if (vendasNoMes >= 3) {
+            logger.warn("Limite de vendas mensais atingido para CPF " + venda.getCliente().getCpf());
+            return false;
+        }
+
+        for (VendaProduto item : venda.getItens()) {
+            if (!produtoController.validarEstoqueSuficiente(item.getProduto(), item.getQuantidade())) {
+                logger.warn("Estoque insuficiente para produto " + item.getProduto().getId());
+                return false;
+            }
+        }
+
+        double total = 0;
+        for (VendaProduto item : venda.getItens()) {
+            item.setVenda(venda);
+            total += item.getQuantidade() * item.getPrecoUnitario();
+        }
+        venda.setValorTotal(total);
+
+        boolean salvo = dao.salvar(venda);
+        if (!salvo) return false;
+
+        for (VendaProduto item : venda.getItens()) {
+            produtoController.atualizarAposVenda(item.getProduto(), item.getQuantidade(), item.getPrecoUnitario());
+        }
+
+        financeiroController.gerarDeVenda(venda, formaPagamento, tipoConta);
+
+        return true;
     }
 
-    public boolean alterar(VendaModel venda, Connection conn) {
-        if (venda.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return vendaDAO.alterar(venda, conn);
+    public boolean alterar(Venda venda) {
+        return dao.alterar(venda);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return vendaDAO.excluir(id, conn);
+    public boolean excluir(Venda venda) {
+        return dao.excluir(venda);
     }
 
-    public VendaModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public Venda buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        VendaModel venda = vendaDAO.pesquisar(id, conn);
-        if (venda == null) {
-            System.out.println("Venda não encontrada!");
-        }
+    public List<Venda> listarTodos() {
+        return dao.listarTodos();
+    }
 
-        return venda;
+    public List<VendaRelatorioDTO> gerarDadosRelatorio(Date dataInicio, Date dataFim, String clienteNome) {
+        List<Venda> vendas = dao.buscarParaRelatorio(dataInicio, dataFim, clienteNome);
+        List<VendaRelatorioDTO> dtos = new ArrayList<>();
+
+        for (Venda venda : vendas) {
+            for (VendaProduto item : venda.getItens()) {
+                VendaRelatorioDTO dto = new VendaRelatorioDTO();
+                dto.setVendaId(venda.getId());
+                dto.setDataVenda(venda.getDataVenda());
+                dto.setClienteNome(venda.getCliente().getNome());
+                dto.setClienteCpf(venda.getCliente().getCpf());
+                dto.setProdutoNome(item.getProduto().getNome());
+                dto.setQuantidade(item.getQuantidade());
+                dto.setPrecoUnitario(item.getPrecoUnitario());
+                dto.setSubtotal(item.getQuantidade() * item.getPrecoUnitario());
+                dto.setValorTotalVenda(venda.getValorTotal());
+                dtos.add(dto);
+            }
+        }
+        return dtos;
     }
 }

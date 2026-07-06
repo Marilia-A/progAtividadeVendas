@@ -1,56 +1,50 @@
 package vendas.controller;
 
-import java.sql.Connection;
+import java.util.List;
+
+import org.apache.log4j.Logger;
 
 import vendas.dao.ClienteDAO;
-import vendas.model.ClienteModel;
+import vendas.model.Cliente;
 
 public class ClienteController {
 
-    ClienteDAO clienteDAO = new ClienteDAO();
+    private static final Logger logger = Logger.getLogger(ClienteController.class);
+    private final ClienteDAO dao = new ClienteDAO();
 
-    public boolean salvar(ClienteModel cliente, Connection conn) {
-        if (cliente.getNome() == null || cliente.getNome().isEmpty()) {
-            System.out.println("Nome do cliente é obrigatório!");
+    public boolean salvar(Cliente cliente) {
+        if (cliente.getNome() == null || cliente.getNome().trim().isEmpty()) {
+            logger.warn("Tentativa de salvar cliente sem nome");
             return false;
         }
-        if (cliente.getCpf() == null || cliente.getCpf().isEmpty()) {
-            System.out.println("CPF é obrigatório!");
+        if (cliente.getCpf() == null || cliente.getCpf().trim().isEmpty()) {
+            logger.warn("Tentativa de salvar cliente sem CPF");
             return false;
         }
-
-        return clienteDAO.salvar(cliente, conn);
+        if (dao.buscarPorCpf(cliente.getCpf()) != null) {
+            logger.warn("CPF já cadastrado: " + cliente.getCpf());
+            return false;
+        }
+        return dao.salvar(cliente);
     }
 
-    public boolean alterar(ClienteModel cliente, Connection conn) {
-        if (cliente.getId() <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return clienteDAO.alterar(cliente, conn);
+    public boolean alterar(Cliente cliente) {
+        return dao.alterar(cliente);
     }
 
-    public boolean excluir(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return false;
-        }
-
-        return clienteDAO.excluir(id, conn);
+    public boolean excluir(Cliente cliente) {
+        return dao.excluir(cliente);
     }
 
-    public ClienteModel pesquisar(int id, Connection conn) {
-        if (id <= 0) {
-            System.out.println("ID inválido!");
-            return null;
-        }
+    public Cliente buscarPorId(int id) {
+        return dao.buscarPorId(id);
+    }
 
-        ClienteModel cliente = clienteDAO.pesquisar(id, conn);
-        if (cliente == null) {
-            System.out.println("Cliente não encontrado!");
-        }
+    public Cliente buscarPorCpf(String cpf) {
+        return dao.buscarPorCpf(cpf);
+    }
 
-        return cliente;
+    public List<Cliente> listarTodos() {
+        return dao.listarTodos();
     }
 }
