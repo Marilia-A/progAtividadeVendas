@@ -1,17 +1,17 @@
 package vendas.dto;
 
+import java.util.Date;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.Date;
 
 @AllArgsConstructor
 @NoArgsConstructor
 @Data
 public class ContaRelatorioDTO {
     private int parcelaId;
-    private int nParcela;
+    private int numeroParcela;
     private Date dataVencimento;
     private Date dataPagamento;
     private double valorOriginal;

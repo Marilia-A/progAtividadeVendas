@@ -1,11 +1,10 @@
 package vendas.dao;
 
-import org.hibernate.Session;
-import org.hibernate.SessionFactory;
-import org.hibernate.Transaction;
-import org.apache.log4j.Logger;
-
 import java.util.List;
+
+import org.apache.log4j.Logger;
+import org.hibernate.Session;
+import org.hibernate.Transaction;
 
 public class GenericDAO<T> {
 
@@ -73,15 +72,14 @@ public class GenericDAO<T> {
         }
     }
 
-    @SuppressWarnings("unchecked")
     public List<T> listarTodos() {
-        try (Session session = Conexao.getSessionFactory().openSession()) {
-            List<T> lista = session.createQuery("from " + classe.getSimpleName()).list();
-            logger.info("Listagem de " + classe.getSimpleName() + ": " + lista.size() + " registros");
-            return lista;
-        } catch (Exception e) {
-            logger.error("Erro ao listar " + classe.getSimpleName(), e);
-            return null;
-        }
+    try (Session session = Conexao.getSessionFactory().openSession()) {
+        List<T> lista = session.createQuery("from " + classe.getSimpleName(), classe).list();
+        logger.info("Listagem de " + classe.getSimpleName() + ": " + lista.size() + " registros");
+        return lista;
+    } catch (Exception e) {
+        logger.error("Erro ao listar " + classe.getSimpleName(), e);
+        return null;
     }
+}
 }

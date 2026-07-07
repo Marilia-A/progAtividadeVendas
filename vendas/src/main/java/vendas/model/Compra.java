@@ -16,6 +16,7 @@ import jakarta.persistence.TemporalType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -36,6 +37,7 @@ public class Compra {
     @ManyToOne
     private Fornecedor fornecedor;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "compra", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CompraProduto> itens;
 

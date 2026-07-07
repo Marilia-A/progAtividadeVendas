@@ -4,11 +4,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.log4j.Logger;
 import org.hibernate.Session;
 
 import vendas.model.FinanceiroParcela;
 
 public class FinanceiroParcelaDAO extends GenericDAO<FinanceiroParcela> {
+
+    private static final Logger logger = Logger.getLogger(FinanceiroParcelaDAO.class);
 
     public FinanceiroParcelaDAO() {
         super(FinanceiroParcela.class);
@@ -24,8 +27,11 @@ public class FinanceiroParcelaDAO extends GenericDAO<FinanceiroParcela> {
             if (dataInicio != null) query.setParameter("dataInicio", dataInicio);
             if (dataFim != null) query.setParameter("dataFim", dataFim);
 
-            return query.list();
+            List<FinanceiroParcela> resultado = query.list();
+            logger.info("Busca de parcelas para relatorio retornou " + resultado.size() + " registros");
+            return resultado;
         } catch (Exception e) {
+            logger.error("Erro ao buscar parcelas para relatorio", e);
             return new ArrayList<>();
         }
     }

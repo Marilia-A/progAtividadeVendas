@@ -59,7 +59,7 @@ public class FinanceiroParcelaController {
         for (FinanceiroParcela parcela : parcelas) {
             ContaRelatorioDTO dto = new ContaRelatorioDTO();
             dto.setParcelaId(parcela.getId());
-            dto.setNParcela(parcela.getNParcela());
+            dto.setNumeroParcela(parcela.getNParcela());
             dto.setDataVencimento(parcela.getDataVencimento());
             dto.setDataPagamento(parcela.getDataPagamento());
             dto.setValorOriginal(parcela.getValorOriginal());

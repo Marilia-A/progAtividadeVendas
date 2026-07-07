@@ -11,6 +11,7 @@ import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -30,9 +31,11 @@ public class Fornecedor {
     @Column(nullable = false, length = 18)
     private String cnpj;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "fornecedor")
     private List<Compra> compras;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "fornecedor")
     private List<ProdutoFornecedor> produtos;
 

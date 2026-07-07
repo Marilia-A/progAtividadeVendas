@@ -5,6 +5,7 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -22,11 +23,12 @@ public class TelaLogin extends JFrame {
     private final JTextField txtLogin;
     private final JPasswordField txtSenha;
     private final JButton btnEntrar;
+    private final JButton btnCadastrar;
     private final UsuarioController controller;
 
     public TelaLogin() {
         setTitle("Login - SisCom");
-        setSize(380, 220);
+        setSize(380, 240);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout(10, 10));
@@ -62,12 +64,15 @@ public class TelaLogin extends JFrame {
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
         btnEntrar = new JButton("Entrar");
+        btnCadastrar = new JButton("Cadastrar Usuario");
         painelBotoes.add(btnEntrar);
+        painelBotoes.add(btnCadastrar);
 
         add(painelCampos, BorderLayout.CENTER);
         add(painelBotoes, BorderLayout.SOUTH);
 
         btnEntrar.addActionListener(e -> acaoEntrar());
+        btnCadastrar.addActionListener(e -> acaoCadastrar());
         txtSenha.addActionListener(e -> acaoEntrar());
     }
 
@@ -88,6 +93,10 @@ public class TelaLogin extends JFrame {
             JOptionPane.showMessageDialog(this, "Login ou senha invalidos.", "Erro", JOptionPane.ERROR_MESSAGE);
             txtSenha.setText("");
         }
+    }
+
+    private void acaoCadastrar() {
+        new TelaUsuario().setVisible(true);
     }
 
     public static void main(String[] args) {

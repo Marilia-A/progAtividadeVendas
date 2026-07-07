@@ -6,3 +6,15 @@ logs/
 .vscode/
 *.session.sql
 .datasource
+
+.classpath
+.project
+.settings/
+bin/
+
+*.iml
+.idea/
+
+hibernate.properties
+
+*.jasper

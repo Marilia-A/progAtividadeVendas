@@ -12,6 +12,7 @@ import jakarta.persistence.OneToMany;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -36,6 +37,7 @@ public class Produto {
     @ManyToOne
     private Categoria categoria;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "produto")
     private List<ProdutoFornecedor> fornecedores;
 

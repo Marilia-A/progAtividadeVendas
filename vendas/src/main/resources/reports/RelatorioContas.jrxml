@@ -10,7 +10,7 @@
     <parameter name="dataFim" class="java.util.Date"/>
 
     <field name="parcelaId" class="java.lang.Integer"/>
-    <field name="nParcela" class="java.lang.Integer"/>
+    <field name="numeroParcela" class="java.lang.Integer"/>
     <field name="dataVencimento" class="java.util.Date"/>
     <field name="dataPagamento" class="java.util.Date"/>
     <field name="valorOriginal" class="java.lang.Double"/>
@@ -80,7 +80,7 @@
             </textField>
             <textField>
                 <reportElement x="25" y="0" width="35" height="20"/>
-                <textFieldExpression><![CDATA[$F{nParcela}]]></textFieldExpression>
+                <textFieldExpression><![CDATA[$F{numeroParcela}]]></textFieldExpression>
             </textField>
             <textField pattern="dd/MM/yyyy">
                 <reportElement x="60" y="0" width="65" height="20"/>

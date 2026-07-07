@@ -16,6 +16,7 @@ import jakarta.persistence.TemporalType;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @AllArgsConstructor
 @NoArgsConstructor
@@ -42,6 +43,7 @@ public class Financeiro {
     @ManyToOne
     private FormaPagamento formaPagamento;
 
+    @ToString.Exclude
     @OneToMany(mappedBy = "financeiro", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<FinanceiroParcela> parcelas;
 

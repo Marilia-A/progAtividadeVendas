@@ -5,8 +5,13 @@ import java.awt.FlowLayout;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.io.InputStream;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import javax.swing.JButton;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -19,13 +24,8 @@ import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.data.JRBeanCollectionDataSource;
 import net.sf.jasperreports.view.JasperViewer;
-
 import vendas.controller.FinanceiroParcelaController;
 import vendas.dto.ContaRelatorioDTO;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 public class TelaRelatorioContas extends JFrame {
 
@@ -88,8 +88,11 @@ public class TelaRelatorioContas extends JFrame {
 
             List<ContaRelatorioDTO> dados = controller.gerarDadosRelatorio(dataInicio, dataFim);
 
-            String caminhoJrxml = "src/main/resources/reports/RelatorioContas.jrxml";
-            var jasperReport = JasperCompileManager.compileReport(caminhoJrxml);
+            InputStream inputStream = getClass().getClassLoader().getResourceAsStream("reports/RelatorioContas.jrxml");
+            if (inputStream == null) {
+                throw new RuntimeException("Arquivo RelatorioContas.jrxml nao encontrado no classpath.");
+            }
+            var jasperReport = JasperCompileManager.compileReport(inputStream);
 
             Map<String, Object> parametros = new HashMap<>();
             parametros.put("dataInicio", dataInicio);

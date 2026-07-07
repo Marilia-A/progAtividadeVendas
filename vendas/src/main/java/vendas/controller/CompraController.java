@@ -10,6 +10,7 @@ import vendas.dao.CompraDAO;
 import vendas.dto.CompraRelatorioDTO;
 import vendas.model.Compra;
 import vendas.model.CompraProduto;
+import vendas.model.Financeiro;
 import vendas.model.FormaPagamento;
 import vendas.model.TipoConta;
 
@@ -48,7 +49,12 @@ public class CompraController {
             produtoController.atualizarAposCompra(item.getProduto(), item.getQuantidade(), item.getValorUnitario());
         }
 
-        financeiroController.gerarDeCompra(compra, formaPagamento, tipoConta);
+        Financeiro financeiro = financeiroController.gerarDeCompra(compra, formaPagamento, tipoConta);
+        if (financeiro == null) {
+            logger.error("ATENCAO: compra " + compra.getId() + " salva, mas financeiro NAO foi gerado");
+        } else {
+            logger.info("Financeiro gerado com sucesso para compra " + compra.getId() + ", financeiro id=" + financeiro.getId());
+        }
 
         return true;
     }

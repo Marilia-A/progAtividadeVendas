@@ -14,9 +14,11 @@ public class ProdutoController {
 
     public boolean salvar(Produto produto) {
         if (produto.getNome() == null || produto.getNome().trim().isEmpty()) {
+            logger.warn("Tentativa de salvar produto sem nome");
             return false;
         }
         if (produto.getCategoria() == null) {
+            logger.warn("Tentativa de salvar produto sem categoria: " + produto.getNome());
             return false;
         }
         return dao.salvar(produto);
@@ -39,13 +41,20 @@ public class ProdutoController {
     }
 
     public boolean validarEstoqueSuficiente(Produto produto, double quantidade) {
-        return produto.getQtdeEstoque() >= quantidade;
+        boolean suficiente = produto.getQtdeEstoque() >= quantidade;
+        if (!suficiente) {
+            logger.warn("Estoque insuficiente para produto " + produto.getNome()
+                    + ": disponivel=" + produto.getQtdeEstoque() + ", solicitado=" + quantidade);
+        }
+        return suficiente;
     }
 
     public void atualizarAposVenda(Produto produto, double quantidade, double valorUnitarioVenda) {
         produto.setQtdeEstoque(produto.getQtdeEstoque() - quantidade);
         produto.setValorUltimaVenda(valorUnitarioVenda);
         dao.alterar(produto);
+        logger.info("Produto atualizado apos venda: " + produto.getNome()
+                + ", novoEstoque=" + produto.getQtdeEstoque());
     }
 
     public void atualizarAposCompra(Produto produto, double quantidade, double valorUnitarioCompra) {
@@ -64,5 +73,7 @@ public class ProdutoController {
         produto.setValorUltimaCompra(valorUnitarioCompra);
         produto.setPrecoMedio(novoPrecoMedio);
         dao.alterar(produto);
+        logger.info("Produto atualizado apos compra: " + produto.getNome()
+                + ", novoEstoque=" + novoEstoque + ", novoPrecoMedio=" + novoPrecoMedio);
     }
 }
